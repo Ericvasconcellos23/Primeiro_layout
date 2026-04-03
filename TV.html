@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Painel TV</title>
+
+<style>
+body { 
+    background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), 
+                url("Fundostar.jpg") no-repeat center center fixed; 
+    background-size: cover;
+    font-family: Arial;
+    margin: 0;
+    padding: 80px 50px;
+    overflow: hidden;
+}
+
+/* HEADER */
+.header {
+    display: grid;
+    grid-template-columns: 200px 800px 1fr;
+    column-gap: 30px;
+    align-items: center;
+}
+
+/* LOGO */
+.logo {
+    position: relative;
+    top: -25px;
+}
+.logo img {
+    height: 70px;
+    filter: drop-shadow(0px 4px 8px rgba(0,0,0,0.4));
+    animation: flutuar 3s ease-in-out infinite;
+}
+@keyframes flutuar {
+    0%{transform:translateY(0);}
+    50%{transform:translateY(-8px);}
+    100%{transform:translateY(0);}
+}
+
+/* TITULOS */
+.header div:nth-child(2),
+
+.header div:nth-child(3){
+    display:flex;
+    justify-content:center;
+    color:#fff;
+    font-size:2.2rem;
+    font-weight:bold;
+}
+
+/* LAYOUT */
+.main-container {
+    display: grid;
+    grid-template-columns: 1000px 1fr;
+    gap: 30px;
+    margin-top: 20px;
+}
+
+/* PRISMA */
+.prisma-box {
+    background: rgba(241,227,206,0.95);
+    height: 600px;
+    border-radius: 40px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    position: relative;
+}
+.num {
+    font-size: 16rem;
+    font-weight: bold;
+    color: #7b6348;
+}
+.hora {
+    position: absolute;
+    bottom: 20px;
+    right: 40px;
+    font-size: 2rem;
+}
+
+/* ANTERIORES */
+.anteriores-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:50px;
+}
+.ant-box {
+    background: rgba(241,227,206,0.9);
+    height:100px;
+    border-radius:15px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+.ant-box .num {
+    font-size:2.5rem;
+}
+
+/* ANIMAÇÃO */
+@keyframes flash {
+    0%{background:#fff;}
+    50%{background:red;}
+    100%{background:#fff;}
+}
+.animar { animation: flash 0.5s 6; }
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <div class="logo">
+        <img src="Estapar.png">
+    </div>
+    <div>PRISMA</div>
+    <div>ANTERIORES</div>
+</div>
+
+<div class="main-container">
+    <div id="atual" class="prisma-box">
+        <div class="num">000</div>
+        <div class="hora">00:00</div>
+    </div>
+
+    <div class="anteriores-grid" id="anteriores">
+        <div id="ant1" class="ant-box"></div>
+        <div id="ant2" class="ant-box"></div>
+        <div id="ant3" class="ant-box"></div>
+        <div id="ant4" class="ant-box"></div>
+        <div id="ant5" class="ant-box"></div>
+        <div id="ant6" class="ant-box"></div>
+        <div id="ant7" class="ant-box"></div>
+        <div id="ant8" class="ant-box"></div>
+    </div>
+</div>
+
+<script>
+let ultima = "";
+
+/* HORA */
+setInterval(()=>{
+    document.querySelector(".hora").innerText =
+    new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+},1000);
+
+/* ATUALIZA */
+function atualizar(){
+    let senha = localStorage.getItem("senhaAtual") || "000";
+    let hist = JSON.parse(localStorage.getItem("historico")) || [];
+
+    document.querySelector("#atual .num").innerText = senha;
+
+    for(let i=0;i<8;i++){
+        document.getElementById("ant"+(i+1)).innerHTML =
+        hist[i] ? `<div class="num">${hist[i]}</div>` : "";
+    }
+
+    if(senha !== ultima){
+        tocarSom();
+        falar(senha);
+        animar();
+        ultima = senha;
+    }
+}
+
+/* SOM */
+function tocarSom(){
+    new Audio("ding.mp3").play();
+}
+
+/* VOZ */
+function falar(senha){
+    let msg = new SpeechSynthesisUtterance("Senha " + senha);
+    msg.lang = "pt-BR";
+    speechSynthesis.speak(msg);
+}
+
+/* ANIMAÇÃO */
+function animar(){
+    let box = document.getElementById("atual");
+    box.classList.add("animar");
+    setTimeout(()=>box.classList.remove("animar"),3000);
+}
+
+window.addEventListener("storage", atualizar);
+setInterval(atualizar,500);
+atualizar();
+
+/* FULLSCREEN */
+document.body.onclick = ()=>{
+    document.documentElement.requestFullscreen();
+};
+</script>
+
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Controle</title>
+
+<style>
+body{
+    font-family: Arial;
+    text-align:center;
+    margin-top:100px;
+}
+
+input{
+    font-size:30px;
+    padding:10px;
+    width:150px;
+    text-align:center;
+}
+
+button{
+    font-size:20px;
+    padding:10px 20px;
+    margin:10px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Controle</h1>
+
+<input id="num" type="number" value="1">
+
+<br>
+
+<button onclick="chamar()">ENVIAR</button>
+
+<script>
+
+let historico = [];
+let vozes = [];
+
+speechSynthesis.onvoiceschanged = () => {
+    vozes = speechSynthesis.getVoices();
+};
+
+function chamar(){
+
+    const input = document.getElementById("num");
+    let valor = input.value;
+
+    let senha = valor.padStart(3,'0');
+
+    let agora = new Date();
+    let hora = agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+
+    let objeto = { senha: senha, hora: hora };
+
+    historico.unshift(objeto);
+    if(historico.length > 8) historico.pop();
+
+    localStorage.setItem("painelDados", JSON.stringify({
+        atual: objeto,
+        historico: historico
+    }));
+
+    let msg = new SpeechSynthesisUtterance(`Prisma número ${valor}`);
+
+    let voz = vozes.find(v => v.lang.includes("pt-BR"));
+    if(voz) msg.voice = voz;
+
+    msg.lang = "pt-BR";
+    speechSynthesis.speak(msg);
+
+    input.value = parseInt(valor) + 1;
+}
+
+</script>
+
+</body>
+</html>

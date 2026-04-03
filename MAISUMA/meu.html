@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel Estapar - Atendimento</title>
+    <style>
+
+      body { 
+    background: 
+        linear-gradient(rgba(0, 0, 0, 0.5), rgba(255,255,255,0.7)), /* camada clara opcional */
+        url("fundo.png") no-repeat center center fixed;
+
+    background-size: cover;
+
+    font-family: 'Arial', sans-serif; 
+    margin: 0; 
+    padding: 100px 50px;
+    overflow: hidden; 
+}
+
+        /* Topo com a Logo */
+       /* TOPO (LOGO) */
+        .topo {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .logo-estapar {
+            height: 40px;
+        }
+
+        /* TÍTULOS ALINHADOS COM OS BLOCOS */
+        .titulos {
+            display: grid;
+            grid-template-columns: 800px 1fr;
+            gap: 30px; /* IGUAL ao main-container */
+            margin-bottom: 20px;
+        }
+
+        .titulos h2 {
+            color: #f1eeea;
+            font-size: 2.2rem;
+            font-family: 'Arial Black';
+            text-transform: uppercase;
+            text-align: center;
+            margin: 0;
+        }
+        /* Grid Principal */
+        .main-container {
+            display: grid;
+            grid-template-columns: 800px 1fr;
+            gap: 30px;
+        }
+
+        /* Bloco Prisma */
+        .prisma-box {
+            background: #F1E3CE;
+            height: 480px;
+            border-radius: 40px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .prisma-box .num { 
+            font-size: 16rem; 
+            color: #7b6348; 
+            font-family: 'Arial Black'; 
+            text-shadow: 5px 5px 15px rgba(0,0,0,0.1);
+        }
+        .prisma-box .hora { 
+            position: absolute; 
+            bottom: 25px; 
+            right: 45px; 
+            color: #7b6348; 
+            font-size: 2.5rem; 
+            font-weight: bold;
+            opacity: 0.9; 
+        }
+
+        /* Grid de Anteriores (Histórico) */
+        .anteriores-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: repeat(4, 1fr);
+            gap: 15px;
+        }
+        .ant-box {
+            background: #F1E3CE; /* #5d9ad3 */
+            border-radius: 15px;
+            height: 105px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #7b6348;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .ant-box .num { font-size: 2.8rem; font-weight: bold; font-family: 'Arial Black'; }
+        .ant-box .hora { font-size: 1rem; opacity: 0.8; margin-top: -5px; }
+
+        /* Rodapé Copa D'Or */
+        .footer { position: fixed; bottom: 30px; right: 50px; text-align: right; }
+        .logo-copador { color: #7b6348; font-size: 1.4rem; font-weight: bold; letter-spacing: 2px; }
+        .logo-copador span { display: block; font-size: 0.8rem; color: #a5a5a5; letter-spacing: 1px; font-weight: normal; }
+
+        /* Animação Piscar */
+        @keyframes flash-red {
+            0% { background-color: #F1E3CE; } /* #5d9ad3 */
+            50% { background-color: #ff3b3b; }
+            100% { background-color: #F1E3CE; } /* #5d9ad3 */
+        }
+        .animar-piscar { animation: flash-red 0.5s ease-in-out 6; }
+    </style>
+</head>
+<body>
+
+        <!-- LOGO SOZINHA -->
+        <div class="topo">
+            <img src="Estapar.png">
+        </div>
+
+        <!-- TÍTULOS -->
+        <div class="titulos">
+            <h2>PRISMA</h2>
+            <h2>ANTERIORES</h2>
+        </div>
+
+    <div class="main-container">
+        <div id="atual" class="prisma-box">
+            <div class="num">000</div>
+            <div class="hora">00:00</div>
+        </div>
+
+        <div class="anteriores-grid" id="gridAnteriores">
+            <div id="ant1" class="ant-box"></div>
+            <div id="ant5" class="ant-box"></div>
+            <div id="ant2" class="ant-box"></div>
+            <div id="ant6" class="ant-box"></div>
+            <div id="ant3" class="ant-box"></div>
+            <div id="ant7" class="ant-box"></div>
+            <div id="ant4" class="ant-box"></div>
+            <div id="ant8" class="ant-box"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="logo-copador">
+            COPA STAR
+            <span>Rede D´or</span>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'painelDados') {
+                const dados = JSON.parse(e.newValue);
+                const pAtual = document.getElementById('atual');
+                
+                // Atualiza Prisma Principal
+                pAtual.querySelector('.num').innerText = dados.atual.senha;
+                pAtual.querySelector('.hora').innerText = dados.atual.hora;
+                
+                // Reset e ativação da animação pisca
+                pAtual.classList.remove('animar-piscar');
+                void pAtual.offsetWidth; 
+                pAtual.classList.add('animar-piscar');
+
+                // Voz e Som
+                falarSenha(dados.atual.senha);
+
+                // Atualiza o histórico
+                dados.historico.forEach((item, i) => {
+                    const box = document.getElementById('ant' + (i+1));
+                    if(box && item.senha) {
+                       box.innerHTML = `<div class="num">${item.senha}</div><div class="hora">${item.hora}</div>`;
+                    }
+                });
+            }
+        });
+
+        function falarSenha(numero) {
+            const audio = new Audio('https://mixkit.co');
+            audio.play();
+
+            audio.onended = () => {
+                const msg = new SpeechSynthesisUtterance();
+                // Separa os números para a voz falar um por um (ex: "Senha 1 2 3")
+                msg.text = `Senha número ${numero.split('').join(' ')}`;
+                msg.lang = 'pt-BR';
+                msg.rate = 0.9; 
+                window.speechSynthesis.speak(msg);
+            };
+        }
+
+        // Ativação do áudio no navegador
+        document.body.onclick = () => { console.log("Áudio habilitado"); };
+    </script>
+</body>
+</html>

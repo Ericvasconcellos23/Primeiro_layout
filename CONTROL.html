@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Controle</title>
+
+<style>
+body{
+    font-family: Arial;
+    text-align:center;
+    margin-top:100px;
+}
+
+input{
+    font-size:30px;
+    padding:10px;
+    width:150px;
+    text-align:center;
+}
+
+button{
+    font-size:20px;
+    padding:10px 20px;
+    margin:10px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Controle de Senhas</h1>
+
+<input id="senha" type="text" placeholder="000">
+
+<br>
+
+<button onclick="chamar()">Chamar</button>
+<button onclick="voltar()">Voltar</button>
+<button onclick="limpar()">Limpar</button>
+
+<script>
+
+function chamar(){
+    let senha = document.getElementById("senha").value;
+
+    if(!senha) return;
+
+    let hist = JSON.parse(localStorage.getItem("historico")) || [];
+    hist.unshift(senha);
+    hist = hist.slice(0,8);
+
+    localStorage.setItem("senhaAtual", senha);
+    localStorage.setItem("historico", JSON.stringify(hist));
+}
+
+function voltar(){
+    let hist = JSON.parse(localStorage.getItem("historico")) || [];
+    hist.shift();
+
+    let atual = hist[0] || "000";
+
+    localStorage.setItem("senhaAtual", atual);
+    localStorage.setItem("historico", JSON.stringify(hist));
+}
+
+function limpar(){
+    localStorage.clear();
+}
+
+</script>
+
+</body>
+</html>
